@@ -3,7 +3,7 @@
 // (mod-configurable via !drops / config/dropScheduler). The dropped item's
 // rarity is rolled off the chat ladder, so rarer items appear far less often.
 // Self-rescheduling timer — no long-lived state to lose on restart.
-import { getDropScheduler, getConfig, getSeason } from '../db/configStore.js';
+import { getDropScheduler, getConfig, getSeason, isFeatureDisabled } from '../db/configStore.js';
 import { setDrop } from '../db/drops.js';
 import { pickDrop } from '../rules/loot.js';
 import { getItem, DEFAULT_LOOT_TABLE } from '../content/items.js';
@@ -32,7 +32,7 @@ export function startDropScheduler({ send, logger }) {
     try {
       const sched = getDropScheduler() || {};
       // Drop only while enabled AND the gate is open (live, or expMode=on).
-      if (sched.enabled && shouldGrantExp(getConfig())) {
+      if (sched.enabled && !isFeatureDisabled('raidgame') && shouldGrantExp(getConfig())) {
         const lootTable = getSeason()?.lootTable?.length ? getSeason().lootTable : DEFAULT_LOOT_TABLE;
         const itemId = pickDrop(lootTable, getItem, Math.random, config); // chat ladder (rarity-weighted)
         if (itemId) {

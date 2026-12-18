@@ -29,6 +29,7 @@ function optionLine(market) {
 
 export default {
   names: ['market'],
+  feature: 'okramarket',
   mod: false, // mixed: public list/suggest, mod management (gated inline)
   cooldownMs: 2_000,
   help: '!market — list open markets · !market suggest <question> — propose a YES/NO market',

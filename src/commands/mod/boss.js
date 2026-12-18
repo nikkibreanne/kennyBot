@@ -33,11 +33,19 @@ async function schedule(seasonId, weekId, boss, reply, lead) {
 
 export default {
   names: ['boss'],
+  feature: 'raidgame',
   mod: true,
   cooldownMs: 0,
   help: '!boss set <name> (custom) | !boss next (next scripted season boss)',
   async run({ args, reply }) {
     const sub = (args[0] || '').toLowerCase();
+
+    // A season dropped by `!kfeature off raidgame` is over: scheduling another week
+    // into it would resurrect a half-played season with a stale roster. Move on.
+    if ((sub === 'set' || sub === 'next') && getSeason()?.dropped) {
+      reply('That season was dropped when the raid game was switched off — start fresh with !season next.');
+      return;
+    }
 
     if (sub === 'set') {
       const name = args.slice(1).join(' ').trim();

@@ -13,6 +13,7 @@ const ttlMin = Math.round(DUEL_TTL_MS / 60_000);
 
 export default {
   names: ['duel'],
+  feature: 'okramarket',
   mod: false,
   cooldownMs: 3_000,
   help: '!duel <@user> <amount> — wager credits on a coin-flip duel · !duel accept | deny',

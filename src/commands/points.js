@@ -5,6 +5,7 @@ import { config } from '../config.js';
 
 export default {
   names: ['credits', 'points', 'bal', 'balance'],
+  feature: 'okramarket',
   mod: false,
   cooldownMs: 3_000,
   help: '!credits — your credit balance',

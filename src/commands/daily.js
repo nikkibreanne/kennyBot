@@ -10,6 +10,7 @@ function human(ms) {
 
 export default {
   names: ['daily'],
+  feature: 'okramarket',
   mod: false,
   cooldownMs: 5_000,
   help: '!daily — claim your daily credits',

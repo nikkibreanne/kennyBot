@@ -11,7 +11,11 @@ import { ChatClient } from '@twurple/chat';
 import { logger } from './src/logger.js';
 import { config } from './src/config.js';
 import { initFirebase, closeFirebase } from './src/db/firebase.js';
-import { startConfigMirror, setLive, isChatMuted, getConfig, getRaidPointer } from './src/db/configStore.js';
+import { startConfigMirror, setLive, isChatMuted, getConfig, getRaidPointer, isFeatureDisabled } from './src/db/configStore.js';
+
+// Every raid-game loop below asks this first (`!kfeature off raidgame`). Read per
+// tick, not once at boot, so a mod's switch takes effect without a restart.
+const gameOff = () => isFeatureDisabled('raidgame');
 import { acquireLock, startHeartbeat, releaseLock, defaultInstanceId } from './src/db/lock.js';
 import { TokenStore } from './src/db/tokenStore.js';
 import { buildAuth } from './src/twitch/auth.js';
@@ -334,7 +338,7 @@ async function main() {
 
   // Deliberately SILENT: a battle that resolved during downtime is old news, and
   // announcing it on boot would replay stale results into chat.
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 5 && !gameOff(); i++) {
     const t = await advanceRaidPhases();
     if (!t) break;
     logger.info('raid phase advanced on boot', t);
@@ -443,6 +447,7 @@ async function main() {
   // ── Periodic phase tick (live cadence; authoritative trigger is stored
   //    locksAt/startsAt/doneAt compared at boot + here) ──
   const phaseTimer = setInterval(async () => {
+    if (gameOff()) return;
     try {
       const t = await advanceRaidPhases();
       if (!t) return;
@@ -464,7 +469,7 @@ async function main() {
   const reminderTimer = setInterval(async () => {
     try {
       const cfg = config.enlistReminder;
-      if (!cfg.enabled || isChatMuted() || !getConfig().live) return;
+      if (!cfg.enabled || gameOff() || isChatMuted() || !getConfig().live) return;
       if (Date.now() - lastReminderAt < cfg.minGapMs) return;
       const pointer = getRaidPointer();
       if (pointer?.phase !== 'signup') return; // nothing to enlist into
@@ -494,7 +499,7 @@ async function main() {
   const promptTimer = setInterval(async () => {
     try {
       const cfg = config.schedulePrompt;
-      if (!cfg.enabled || isChatMuted() || !getConfig().live) return;
+      if (!cfg.enabled || gameOff() || isChatMuted() || !getConfig().live) return;
       if (Date.now() - lastPromptAt < cfg.minGapMs) return;
       if (await promptNextWeek(send, logger)) lastPromptAt = Date.now();
     } catch (err) {
@@ -507,6 +512,7 @@ async function main() {
   // ── Muster roster refresh: during signup, keep each hero's card current with
   //    their live level/gear (frozen again at lock). No-op outside signup. ──
   const rosterTimer = setInterval(async () => {
+    if (gameOff()) return;
     try {
       const n = await refreshMusteredRoster();
       if (n) logger.info('muster roster refreshed', { updated: n });
@@ -519,6 +525,7 @@ async function main() {
 
   // ── Loot lottery: close expired drops and draw a single winner (spec §5.2) ──
   const drawTimer = setInterval(async () => {
+    if (gameOff()) return;
     try {
       const { drawResult, activated } = await processDrops();
       if (drawResult) {

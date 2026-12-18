@@ -19,6 +19,7 @@ function whenHtmlSafe(ts) {
 
 export default {
   names: ['muster'],
+  feature: 'raidgame',
   mod: false,
   cooldownMs: 3_000,
   help: '!muster — sign up for this season’s raid roster / see status',

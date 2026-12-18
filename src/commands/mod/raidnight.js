@@ -6,6 +6,7 @@ import { config } from '../../config.js';
 
 export default {
   names: ['raidnight'],
+  feature: 'raidgame',
   mod: true,
   cooldownMs: 0,
   help: '!raidnight — lock the roster and run the battle now',

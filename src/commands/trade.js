@@ -154,6 +154,7 @@ export async function runExchange({ user, args, reply }, openKind) {
 
 export default {
   names: ['trade'],
+  feature: 'raidgame',
   mod: false,
   cooldownMs: 3_000,
   cooldownPerSubcommand: true, // see offer.js — accept/counter answer a bot prompt

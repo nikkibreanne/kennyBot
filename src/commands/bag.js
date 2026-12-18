@@ -4,6 +4,7 @@ import { getItem } from '../content/items.js';
 
 export default {
   names: ['bag', 'inventory', 'inv'],
+  feature: 'raidgame',
   mod: false,
   cooldownMs: 3_000,
   help: '!bag — view your unequipped loot',
