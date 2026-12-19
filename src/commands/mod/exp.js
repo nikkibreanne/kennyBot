@@ -5,6 +5,7 @@ import { setExpMode, getConfig } from '../../db/configStore.js';
 
 export default {
   names: ['exp'],
+  feature: 'raidgame',
   mod: true,
   cooldownMs: 0,
   help: '!exp on|off|auto|status — mod-only EXP gate control',

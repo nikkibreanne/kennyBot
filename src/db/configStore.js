@@ -6,7 +6,7 @@
 import { database, PATHS, SERVER_TIMESTAMP } from './firebase.js';
 import { config as gameConfig } from '../config.js';
 
-/** @type {{ live: boolean, liveSince: number|null, expMode: string, chatMuted: boolean, season: any, raid: any, dropScheduler: any, timer: any, reminders: any }} */
+/** @type {{ live: boolean, liveSince: number|null, expMode: string, chatMuted: boolean, season: any, raid: any, dropScheduler: any, timer: any, reminders: any, disabledFeatures: Record<string, boolean> }} */
 const mirror = {
   live: false,
   // When the current live session began (null when offline). Stamped by setLive
@@ -44,6 +44,9 @@ const mirror = {
   // config/disabledCommands: `{ <primary command name>: true }`. Read on EVERY
   // chat command, so it is mirrored. Empty by default — every command is on.
   disabledCommands: {},
+  // config/disabledFeatures: `{ raidgame: true, okramarket: true }`. Read on every
+  // chat message (EXP) and by every background loop, so it is mirrored.
+  disabledFeatures: {},
 };
 
 let started = false;
@@ -79,6 +82,7 @@ export async function startConfigMirror(logger = console) {
   const mediaRef = db.ref(PATHS.mediaSlots());
   const subathonRef = db.ref(PATHS.subathon());
   const disabledRef = db.ref(PATHS.configDisabledCommands());
+  const featuresRef = db.ref(PATHS.configDisabledFeatures());
 
   // Seed drop-scheduler defaults once (never clobber a mod's settings).
   await dropRef.transaction((v) => (v == null ? { enabled: gameConfig.loot.scheduler.enabled, intervalSec: gameConfig.loot.scheduler.intervalSec } : v));
@@ -94,6 +98,7 @@ export async function startConfigMirror(logger = console) {
   liveSinceRef.on('value', (s) => { mirror.liveSince = s.val() || null; });
   remindersRef.on('value', (s) => { mirror.reminders = s.val() || {}; });
   disabledRef.on('value', (s) => { mirror.disabledCommands = s.val() || {}; });
+  featuresRef.on('value', (s) => { mirror.disabledFeatures = s.val() || {}; });
   mediaRef.on('value', (s) => { mirror.media = s.val() || {}; });
   // Log the on/off edge. The subathon is switched on by a CLI writing a record,
   // with no restart and no env var — so without this there is nothing in the log
@@ -108,9 +113,9 @@ export async function startConfigMirror(logger = console) {
   });
 
   // Wait for the initial reads so the mirror is warm before chat starts.
-  const [liveSnap, expSnap, mutedSnap, clipSnap, seasonSnap, raidSnap, dropSnap, timerSnap, liveSinceSnap, remindersSnap, mediaSnap, subathonSnap, disabledSnap] = await Promise.all([
+  const [liveSnap, expSnap, mutedSnap, clipSnap, seasonSnap, raidSnap, dropSnap, timerSnap, liveSinceSnap, remindersSnap, mediaSnap, subathonSnap, disabledSnap, featuresSnap] = await Promise.all([
     liveRef.get(), expRef.get(), mutedRef.get(), clipRef.get(), seasonRef.get(), raidRef.get(), dropRef.get(),
-    timerRef.get(), liveSinceRef.get(), remindersRef.get(), mediaRef.get(), subathonRef.get(), disabledRef.get(),
+    timerRef.get(), liveSinceRef.get(), remindersRef.get(), mediaRef.get(), subathonRef.get(), disabledRef.get(), featuresRef.get(),
   ]);
   mirror.live = Boolean(liveSnap.val());
   mirror.expMode = expSnap.val() || gameConfig.liveGate.defaultExpMode;
@@ -125,8 +130,10 @@ export async function startConfigMirror(logger = console) {
   mirror.media = mediaSnap.val() || {};
   mirror.subathon = subathonSnap.val() || null;
   mirror.disabledCommands = disabledSnap.val() || {};
+  mirror.disabledFeatures = featuresSnap.val() || {};
   logger.info?.('config mirror warm', {
     live: mirror.live, expMode: mirror.expMode, chatMuted: mirror.chatMuted, clipMode: mirror.clipMode,
+    featuresOff: listDisabledFeatures(),
   });
 }
 
@@ -431,6 +438,34 @@ export async function setCommandDisabled(primaryName, disabled) {
   if (disabled) next[primaryName] = true; else delete next[primaryName];
   mirror.disabledCommands = next;
   const ref = database().ref(`${PATHS.configDisabledCommands()}/${primaryName}`);
+  await (disabled ? ref.set(true) : ref.remove());
+  return Boolean(disabled);
+}
+
+/**
+ * True when a mod has switched a whole feature off for the channel (`!kfeature`).
+ * Hot-path read — the chat handler and every background loop of the feature ask.
+ * @param {string} feature  a FEATURES key (src/features.js)
+ */
+export function isFeatureDisabled(feature) {
+  return Boolean(mirror.disabledFeatures?.[feature]);
+}
+
+/** Keys of every disabled feature, sorted. */
+export function listDisabledFeatures() {
+  return Object.keys(mirror.disabledFeatures || {}).filter((n) => mirror.disabledFeatures[n]).sort();
+}
+
+/**
+ * Switch a feature off (`true`) or back on (`false`). Same contract as
+ * setCommandDisabled: mirrored synchronously, persisted, and the key REMOVED when
+ * re-enabled so the node only ever lists what is actually off.
+ */
+export async function setFeatureDisabled(feature, disabled) {
+  const next = { ...(mirror.disabledFeatures || {}) };
+  if (disabled) next[feature] = true; else delete next[feature];
+  mirror.disabledFeatures = next;
+  const ref = database().ref(`${PATHS.configDisabledFeatures()}/${feature}`);
   await (disabled ? ref.set(true) : ref.remove());
   return Boolean(disabled);
 }

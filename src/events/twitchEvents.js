@@ -7,7 +7,7 @@ import { setSubStatus } from '../db/players.js';
 import { setDrop } from '../db/drops.js';
 import { pickDrop, cheerRarityFloor } from '../rules/loot.js';
 import { getItem, DEFAULT_LOOT_TABLE } from '../content/items.js';
-import { getSeason, isChatMuted } from '../db/configStore.js';
+import { getSeason, isChatMuted, isFeatureDisabled } from '../db/configStore.js';
 import { config } from '../config.js';
 
 /** Twitch sub plan → engagement tier (Prime counts as tier 1). */
@@ -61,7 +61,11 @@ export function attachTwitchEvents({ chat, sender, logger }) {
 
   // Raid-in: welcome the incoming community with a communal drop (spec §5.4 —
   // existing viewers benefit from new arrivals).
+  // NOTE: this is a Twitch raid (another channel arriving), not the raid GAME. Only
+  // the loot drop belongs to the game, so with the game off the handler does
+  // nothing — welcoming raiders is the channel's other bots' job.
   attach('onRaid', async (_ch, _user, raidInfo) => {
+    if (isFeatureDisabled('raidgame')) return;
     try {
       const itemId = pickDrop(lootTable(), getItem, Math.random, config);
       if (!itemId) return;
@@ -84,6 +88,7 @@ export function attachTwitchEvents({ chat, sender, logger }) {
   // game handler, which twurple supports.
   attach('onMessage', async (_ch, _user, _text, msg) => {
     try {
+      if (isFeatureDisabled('raidgame')) return; // cheer drops are game loot
       const bits = msg?.bits || 0;
       // The size of the cheer sets a rarity FLOOR (config.loot.cheer). Below the
       // trigger nothing drops at all — 100 bits fired far too often.

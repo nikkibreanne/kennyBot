@@ -4,6 +4,7 @@ import { createPlayer } from '../db/players.js';
 
 export default {
   names: ['create'],
+  feature: 'raidgame',
   mod: false,
   subOnly: true, // subscriber-only participation (spec §5.4 / owner decision)
   cooldownMs: 5_000,

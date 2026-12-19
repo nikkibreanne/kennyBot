@@ -8,6 +8,7 @@ import { classesForRoleLabel } from '../content/classes.js';
 
 export default {
   names: ['equip'],
+  feature: 'raidgame',
   mod: false,
   cooldownMs: 3_000,
   help: '!equip <item|#> — equip an item from your bag (name or bag number)',

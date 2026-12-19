@@ -398,6 +398,18 @@ export const SCENARIOS = [
     },
   },
   {
+    command: 'kfeature', title: 'mod switches the OKRAMARKET off (its commands go quiet) and back on',
+    run: async ({ bot, u }) => {
+      const mod = u('e2e_feat', { login: 'mod', name: 'Mod', mod: true });
+      const viewer = u('e2e_feat_v', { login: 'viewer', name: 'Viewer' });
+      assert.match(await bot.send(mod, '!kfeature off market'), /OKRAMARKET is off/);
+      assert.match(await bot.send(mod, '!kfeature list'), /Off: okramarket/);
+      assert.equal(await bot.send(viewer, '!credits'), '', 'a switched-off feature answers nothing');
+      assert.match(await bot.send(mod, '!kfeature on market'), /OKRAMARKET is back on/);
+      assert.match(await bot.send(viewer, '!credits'), /credit/i);
+    },
+  },
+  {
     command: 'drop', title: 'mod forces a specific loot drop',
     run: async ({ bot, u }) => {
       const reply = await bot.send(u('e2e_drop', { login: 'mod', name: 'Mod', mod: true }), `!drop ${DPS_ITEM}`);

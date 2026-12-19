@@ -26,6 +26,7 @@ export function needsConfirm(rarity) {
 
 export default {
   names: ['salvage', 'melt'],
+  feature: 'raidgame',
   mod: false,
   cooldownMs: 3_000,
   cooldownPerSubcommand: true,

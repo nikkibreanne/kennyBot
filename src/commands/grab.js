@@ -7,6 +7,7 @@ import { enterDrop } from '../db/drops.js';
 
 export default {
   names: ['grab', 'loot'],
+  feature: 'raidgame',
   mod: false,
   subOnly: true, // subscriber-only loot claims (owner decision)
   cooldownMs: 2_000,

@@ -31,6 +31,7 @@ export function resolveBoard(arg) {
 
 export default {
   names: ['top'],
+  feature: 'raidgame',
   mod: false,
   cooldownMs: 5_000,
   help: '!top [tank|healer|dps] — the season leaderboard for that role (top 5)',

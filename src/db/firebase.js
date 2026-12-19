@@ -90,6 +90,10 @@ export const PATHS = {
   // Commands switched off for THIS deployment's channel (`!kcommand off <name>`):
   // `{ <primary name>: true }`. One database per channel, so this is per-channel.
   configDisabledCommands: () => 'config/disabledCommands',
+  // Whole FEATURES switched off for this channel (`!kfeature off <name>`):
+  // `{ raidgame: true }`. Same shape and semantics as disabledCommands — absent
+  // means on — but one flag covers a feature's commands AND its background loops.
+  configDisabledFeatures: () => 'config/disabledFeatures',
   seasonCurrent: () => 'config/season/current',
   configRaid: () => 'config/raid',
   configDropScheduler: () => 'config/dropScheduler',

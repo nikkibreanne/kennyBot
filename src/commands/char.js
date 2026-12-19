@@ -7,6 +7,7 @@ import { config } from '../config.js';
 
 export default {
   names: ['char', 'me'],
+  feature: 'raidgame',
   mod: false,
   cooldownMs: 3_000,
   help: '!char — view your character',

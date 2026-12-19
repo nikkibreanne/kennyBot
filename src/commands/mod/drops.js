@@ -4,6 +4,7 @@ import { getDropScheduler, setDropScheduler } from '../../db/configStore.js';
 
 export default {
   names: ['drops'],
+  feature: 'raidgame',
   mod: true,
   cooldownMs: 0,
   help: '!drops on|off|every <min>|status — auto chat-drop scheduler',

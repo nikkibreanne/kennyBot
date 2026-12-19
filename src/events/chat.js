@@ -11,7 +11,7 @@
 // A lapsed sub keeps earning EXP on an existing character; only !create and loot
 // claims require an active sub (handled by the per-command `subOnly` gate).
 import { getCommand } from '../commands/registry.js';
-import { getConfig, isChatMuted, isCommandDisabled } from '../db/configStore.js';
+import { getConfig, isChatMuted, isCommandDisabled, isFeatureDisabled } from '../db/configStore.js';
 import { config, shouldGrantExp } from '../config.js';
 import { applyChatTick } from '../db/players.js';
 import { hasNotice, takeNotice } from '../db/notices.js';
@@ -50,6 +50,13 @@ export function createMessageHandler({ sender, channel, botUserId, logger, onAct
     // from us would be the duplicate. Debug-logged so it is never invisible.
     if (!def.alwaysOn && isCommandDisabled(def.names[0])) {
       logger.debug('disabled command ignored', { command: name, userId: user.id });
+      return;
+    }
+    // Its whole FEATURE is switched off (`!kfeature off`). Silent for the same
+    // reason, and because a reply to every stray `!muster` would itself be the
+    // chatter the switch exists to stop.
+    if (def.feature && isFeatureDisabled(def.feature)) {
+      logger.debug('command of disabled feature ignored', { command: name, feature: def.feature, userId: user.id });
       return;
     }
     if (def.mod && !user.isMod && !user.isBroadcaster) {
@@ -113,6 +120,9 @@ export function createMessageHandler({ sender, channel, botUserId, logger, onAct
   let lastNoticeAt = 0;
   async function deliverNotice(user) {
     if (!hasNotice(user.id) || isChatMuted()) return; // Map lookup — no I/O
+    // Raid-reward lines stay parked while the game is off (the gear is already in
+    // the bag); they are said if the game comes back, never lost.
+    if (isFeatureDisabled('raidgame')) return;
     const now = Date.now();
     if (now - lastNoticeAt < config.notices.minGapMs) return;
     lastNoticeAt = now;
@@ -139,6 +149,9 @@ export function createMessageHandler({ sender, channel, botUserId, logger, onAct
   }
 
   async function passiveTick(user) {
+    // EXP is the raid game's progression; with the game off nobody accrues it, so
+    // switching it back on finds every hero exactly where they were left.
+    if (isFeatureDisabled('raidgame')) return;
     const cfg = getConfig();
     if (!shouldGrantExp(cfg)) return; // live gate / expMode override (spec §5.1)
 

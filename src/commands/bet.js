@@ -9,6 +9,7 @@ const OUTCOMES = new Set(['yes', 'no', 'y', 'n']);
 
 export default {
   names: ['bet', 'wager'],
+  feature: 'okramarket',
   mod: false,
   cooldownMs: 2_000,
   help: '!bet <market#> <yes|no> <amount> — wager credits on an OKRAMARKET',

@@ -6,6 +6,7 @@ import { runExchange } from './trade.js';
 
 export default {
   names: ['offer', 'gift', 'give'],
+  feature: 'raidgame',
   mod: false,
   cooldownMs: 3_000,
   // The recipient answers the bot's own prompt with `!offer accept`, often right

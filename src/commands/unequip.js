@@ -6,6 +6,7 @@ import { SLOTS } from '../content/items.js';
 
 export default {
   names: ['unequip'],
+  feature: 'raidgame',
   mod: false,
   cooldownMs: 3_000,
   help: '!unequip <slot|item> — bare a slot (weapon/armor/trinket) back into your bag',

@@ -190,6 +190,7 @@ of the replay buffer.
 | `!timer pause\|resume\|stop` | mod | freeze / un-freeze / dismiss it |
 | `!reminder` | mod | list the scheduled reminders; `on\|off\|test <id>`, `at <id> <HH:MM…>`, `every\|jitter\|after\|lead\|minlive <id> <min>`, `text\|leadtext <id> <msg>`, `zone`, `channel` — see below |
 | `!kcommand` / `!kcmd` | mod | `!kcommand off <name>` / `on <name>` / `list` — switch a command off for this channel (aliases follow it; silent when off). Stored per channel in `config/disabledCommands`; `!kcommand` and `!mute` can't be switched off |
+| `!kfeature` / `!kfeat` | mod | `!kfeature off <raidgame\|okramarket>` / `on …` / `list` — switch a whole feature off for this channel: its commands go silent and its background loops (phase ticks, reminders, drops, EXP) stop. Off drops the raid season in flight / voids open markets with refunds; nothing is deleted. Stored in `config/disabledFeatures`; can't itself be switched off |
 | `!todo` / `!todos` | mod | date-organised to-do list, published to [okrafans.com/todo](https://okrafans.com/todo/) |
 | `!fact` / `!facts` | everyone | a random fact, with its number · `!fact <#>` the one numbered `#` on [/info/](https://okrafans.com/info/) · `!fact suggest <text>` submits one for approval |
 | `!kennycommands` / `!kennybot` / `!kcommands` | everyone | the full command list, in chat |

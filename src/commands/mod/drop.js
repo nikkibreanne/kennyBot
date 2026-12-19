@@ -8,6 +8,7 @@ import { config } from '../../config.js';
 
 export default {
   names: ['drop'],
+  feature: 'raidgame',
   mod: true,
   cooldownMs: 0,
   help: '!drop [itemId] — force a loot drop',

@@ -23,6 +23,7 @@ const classList = () => Object.entries(CLASSES).map(([n, c]) => `${n} (${c.role}
 
 export default {
   names: ['respec', 'reclass'],
+  feature: 'raidgame',
   mod: false,
   subOnly: true,
   cooldownMs: 10_000,

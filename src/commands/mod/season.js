@@ -57,6 +57,7 @@ export function nextSeasonPlan(current) {
 
 export default {
   names: ['season'],
+  feature: 'raidgame',
   mod: true,
   cooldownMs: 0,
   help: '!season next — advance to the next tier (works out the id + name) | !season start <id> [name] | !season rollover <id> [name]',
