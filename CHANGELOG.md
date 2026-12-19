@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.21.0](https://github.com/nikkibreanne/kennyBot/compare/kennybot-v0.20.0...kennybot-v0.21.0) (2026-12-19)
+
+
+### Features
+
+* add !kfeature to switch the raid game or OKRAMARKET off per channel ([#137](https://github.com/nikkibreanne/kennyBot/issues/137)) ([2d44a8c](https://github.com/nikkibreanne/kennyBot/commit/2d44a8c83f958191644ede39a9cd4dbe492cff82))
+
+
+### Bug Fixes
+
+* **deps:** bump cross-spawn ([#135](https://github.com/nikkibreanne/kennyBot/issues/135)) ([cbecdec](https://github.com/nikkibreanne/kennyBot/commit/cbecdec811c98cb0cc71d18e91b7361203362e82))
+* **deps:** bump firebase-admin ([#136](https://github.com/nikkibreanne/kennyBot/issues/136)) ([5b76320](https://github.com/nikkibreanne/kennyBot/commit/5b76320a29568754c5b26334d984865e338021fd))
+* **deps:** bump the production-security group across 1 directory with 2 updates ([#139](https://github.com/nikkibreanne/kennyBot/issues/139)) ([2c01fed](https://github.com/nikkibreanne/kennyBot/commit/2c01fedd6c4e25a23dce3b30d414f7e08abdf238))
+
 ## [0.20.0](https://github.com/nikkibreanne/kennyBot/compare/kennybot-v0.19.1...kennybot-v0.20.0) (2026-11-23)
 
 
